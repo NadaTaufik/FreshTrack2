@@ -249,17 +249,59 @@ def load_models():
     )
 
 
-df = load_data()
-regression_model, classification_model, clustering_model = load_models()
+
+# --------------------------------------------------
+# DATA AND MODEL LOADING
+# --------------------------------------------------
+
+required_files = [
+    DATA_PATH,
+    CLUSTER_PATH,
+    REGRESSION_MODEL,
+    CLASSIFICATION_MODEL,
+    CLUSTERING_MODEL
+]
+
+missing_files = [
+    str(path.relative_to(ROOT))
+    for path in required_files
+    if not path.exists()
+]
+
+if missing_files:
+    st.error("FreshTrack cannot start because required files are missing.")
+
+    st.markdown("**Missing files:**")
+    for filename in missing_files:
+        st.markdown(f"- `{filename}`")
+
+    st.info(
+        "Please prepare the dataset and train the required "
+        "machine learning models before launching the application."
+    )
+
+    st.stop()
+
+try:
+    df = load_data()
+    regression_model, classification_model, clustering_model = load_models()
+
+except Exception as error:
+    st.error("An error occurred while loading the dataset or models.")
+    st.exception(error)
+    st.stop()
+
 
 
 # --------------------------------------------------
 # SIDEBAR
 # --------------------------------------------------
 
+
 with st.sidebar:
     st.markdown("## 🌱 FreshTrack")
-    st.caption("Food Waste Intelligence Platform")
+    st.caption("Household Food Waste Analytics")
+
     st.divider()
 
     st.markdown("### Navigation")
@@ -282,8 +324,10 @@ with st.sidebar:
     st.markdown("🔵 Dataset connected")
 
     st.divider()
-    st.caption("FreshTrack | Machine Learning Project")
-    st.caption("Household Food Waste Analysis")
+
+    st.caption("FreshTrack2 | Machine Learning Project")
+    st.caption("Developed by Nada Taufik Shahbal and Lara")
+
 
 
 # --------------------------------------------------
@@ -325,6 +369,7 @@ features = [
 ]
 
 
+
 def get_household_input():
     values = {}
 
@@ -339,18 +384,33 @@ def get_household_input():
         "Pddkn_istri"
     ]
 
+    display_labels = {
+        "Wilayah": "Region",
+        "JART": "Household Size",
+        "Usia_suami": "Husband's Age (years)",
+        "Pddkn_suami": "Husband's Education Level",
+        "Usia_istri": "Wife's Age (years)",
+        "Pddkn_istri": "Wife's Education Level",
+        "pdpt_perkap": "Per Capita Income",
+        "Penglu_pangan_perkap": "Per Capita Food Expenditure",
+        "Penglu_nonpangan_perkap": "Per Capita Non-Food Expenditure"
+    }
+
     for i, feature in enumerate(features):
         container = col1 if i % 2 == 0 else col2
 
         with container:
+            label = display_labels[feature]
+
             if feature in categorical_features:
                 options = sorted(
                     df[feature].dropna().unique().tolist()
                 )
 
                 values[feature] = st.selectbox(
-                    feature.replace("_", " ").title(),
-                    options
+                    label,
+                    options,
+                    help="Select the category recorded in the research dataset."
                 )
 
             else:
@@ -359,31 +419,38 @@ def get_household_input():
                 maximum = float(df[feature].max())
 
                 values[feature] = st.number_input(
-                    feature.replace("_", " ").title(),
+                    label,
                     min_value=minimum,
                     max_value=maximum,
-                    value=median
+                    value=median,
+                    help="Use values within the observed dataset range."
                 )
 
     return pd.DataFrame([values], columns=features)
+
 
 
 # --------------------------------------------------
 # PAGE 1: OVERVIEW
 # --------------------------------------------------
 
-if page == "Overview":
 
-    st.markdown('<div class="section-label">YOUR DASHBOARD</div>',
-                unsafe_allow_html=True)
+if page == "Overview":
+    st.markdown("YOUR DASHBOARD", unsafe_allow_html=True)
     st.header("Dashboard Overview")
-    st.write("A snapshot of household food waste across the dataset.")
+    st.write(
+        "Explore household food waste patterns, statistics, "
+        "and insights from the research dataset."
+    )
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("🏠 Households", f"{len(df):,}")
-    col2.metric("♻️ Average Food Waste", f"{df[TARGET].mean():.2f} kg")
-    col3.metric("🎯 Regression R²", "0.9081")
+    col1.metric("🏠 Total Households", f"{len(df):,}")
+    col2.metric(
+        "♻️ Average Annual Food Waste",
+        f"{df[TARGET].mean():.2f} kg"
+    )
+    col3.metric("🎯 Regression R² Score", "0.9081")
     col4.metric("📊 Classification Accuracy", "86.05%")
 
     st.divider()
@@ -391,55 +458,70 @@ if page == "Overview":
     left, right = st.columns([1.5, 1])
 
     with left:
-        st.subheader("📈 Food Waste Distribution")
+        st.subheader("📈 Annual Food Waste Distribution")
+        st.caption("Distribution of food waste per person per year.")
+
         st.bar_chart(
             df[TARGET].value_counts(bins=10).sort_index(),
             color="#58A6FF"
         )
 
     with right:
-        st.subheader("🌱 Project Snapshot")
+        st.subheader("🌱 Project Overview")
         st.markdown("""
-        **FreshTrack combines three machine learning approaches:**
+        FreshTrack uses three machine learning approaches:
 
-        - 🔵 Regression — estimate annual food waste.
-        - 🟢 Classification — identify low or high waste groups.
-        - 🟠 Clustering — discover household profiles.
+        - 🔵 **Regression:** Estimates annual household food waste.
+        - 🟢 **Classification:** Categorizes households into low and high food-waste groups.
+        - 🟠 **Clustering:** Explores household characteristics and profiles.
         """)
 
         st.info(
-            "Measurements are expressed in kg/person/year."
+            "Food waste measurements are expressed in kg/person/year."
         )
 
     st.divider()
 
-    st.subheader("🗂️ Household Dataset")
+    st.subheader("🗂️ Research Dataset")
     st.dataframe(df.head(10), use_container_width=True)
-
-    st.caption("Showing the first 10 records of the research dataset.")
+    st.caption(
+        "Preview of the first 10 household records in the dataset."
+    )
 
 
 # --------------------------------------------------
 # PAGE 2: REGRESSION
 # --------------------------------------------------
 
-elif page == "Food Waste Prediction":
 
-    st.markdown('<div class="section-label">MACHINE LEARNING / REGRESSION</div>',
-                unsafe_allow_html=True)
+elif page == "Food Waste Prediction":
+    st.markdown(
+        "MACHINE LEARNING / REGRESSION",
+        unsafe_allow_html=True
+    )
+
     st.header("Annual Food Waste Prediction")
     st.write(
-        "Estimate annual food waste per person using household characteristics."
+        "Estimate the annual amount of food waste per person "
+        "based on household characteristics."
+    )
+
+    st.info(
+        "Enter the household information below to generate "
+        "a machine learning-based estimate."
     )
 
     with st.form("regression_form"):
         household = get_household_input()
-        submitted = st.form_submit_button("✨ Predict Food Waste")
+        submitted = st.form_submit_button(
+            "✨ Generate Food Waste Estimate",
+            use_container_width=True
+        )
 
     if submitted:
         prediction = regression_model.predict(household)[0]
 
-        st.success("Prediction completed successfully!")
+        st.success("Prediction generated successfully!")
 
         st.metric(
             "Estimated Annual Food Waste",
@@ -452,8 +534,9 @@ elif page == "Food Waste Prediction":
         )
 
         st.caption(
-            "This is a model estimate based on the household "
-            "characteristics entered, not a measurement of actual waste."
+            "This result is an estimate generated by the trained "
+            "machine learning model. It is not a direct measurement "
+            "of actual household food waste."
         )
 
 
@@ -461,88 +544,123 @@ elif page == "Food Waste Prediction":
 # PAGE 3: CLASSIFICATION
 # --------------------------------------------------
 
-elif page == "Household Classification":
 
-    st.markdown('<div class="section-label">MACHINE LEARNING / CLASSIFICATION</div>',
-                unsafe_allow_html=True)
+elif page == "Household Classification":
+    st.markdown(
+        "MACHINE LEARNING / CLASSIFICATION",
+        unsafe_allow_html=True
+    )
+
     st.header("Household Food Waste Classification")
     st.write(
-        "Determine whether a household belongs to the low or high "
-        "food-waste group."
+        "Classify a household into a low or high food-waste "
+        "category based on its characteristics."
+    )
+
+    st.info(
+        "Enter household information to determine the predicted "
+        "food-waste category."
     )
 
     with st.form("classification_form"):
         household = get_household_input()
-        submitted = st.form_submit_button("🔍 Classify Household")
+        submitted = st.form_submit_button(
+            "🔍 Classify Household",
+            use_container_width=True
+        )
 
     if submitted:
         prediction = classification_model.predict(household)[0]
-
         label = "High" if prediction == 1 else "Low"
 
         if prediction == 1:
-            st.warning(f"Predicted category: {label} food waste")
+            st.warning(f"Predicted Category: {label} Food Waste")
         else:
-            st.success(f"Predicted category: {label} food waste")
+            st.success(f"Predicted Category: {label} Food Waste")
 
         st.metric(
-            "Classification Threshold",
-            f"{THRESHOLD} kg/person/year"
+            "Dataset Median Threshold",
+            f"{THRESHOLD:.1f} kg/person/year"
         )
 
         st.caption(
             "Low and High are relative categories defined using "
-            "the dataset median, not official risk categories."
+            "the dataset median. They are not official food-waste "
+            "risk categories."
         )
+
 
 
 # --------------------------------------------------
 # PAGE 4: CLUSTER ANALYSIS
 # --------------------------------------------------
 
-elif page == "Cluster Analysis":
 
-    st.markdown('<div class="section-label">MACHINE LEARNING / CLUSTERING</div>',
-                unsafe_allow_html=True)
+elif page == "Cluster Analysis":
+    st.markdown(
+        "MACHINE LEARNING / CLUSTERING",
+        unsafe_allow_html=True
+    )
+
     st.header("Household Cluster Analysis")
     st.write(
-        "Explore household profiles and discover patterns in food waste."
+        "Explore household profiles based on demographic "
+        "and economic characteristics using K-Means clustering."
     )
 
     clusters = pd.read_csv(CLUSTER_PATH)
 
     col1, col2 = st.columns(2)
 
-    col1.metric("🔵 Number of Clusters", clusters["Cluster"].nunique())
-    col2.metric("📐 Silhouette Score", "0.1752")
+    col1.metric(
+        "🔵 Number of Household Clusters",
+        clusters["Cluster"].nunique()
+    )
+
+    col2.metric(
+        "📐 Silhouette Score",
+        "0.1752"
+    )
+
+    st.caption(
+        "The silhouette score measures how well-separated "
+        "the clusters are. A higher score generally indicates "
+        "better-defined clusters."
+    )
 
     st.divider()
 
     left, right = st.columns(2)
 
     with left:
-        st.subheader("Household Distribution")
+        st.subheader("Household Distribution by Cluster")
         st.bar_chart(
             clusters["Cluster"].value_counts().sort_index(),
             color="#58A6FF"
         )
 
     with right:
-        st.subheader("Average Food Waste per Cluster")
+        st.subheader("Average Annual Food Waste by Cluster")
         st.bar_chart(
             clusters.groupby("Cluster")[TARGET].mean(),
             color="#A3E635"
         )
+
+    st.caption(
+        "Food waste is measured in kg/person/year. "
+        "Similar averages do not necessarily indicate "
+        "meaningful differences between household profiles."
+    )
 
     st.divider()
 
     st.subheader("📊 Cluster Visualizations")
 
     charts = [
-        ("Cluster Sizes", "cluster_sizes.png"),
-        ("Household Size", "household_size_by_cluster.png"),
-        ("Food Waste by Cluster", "food_waste_by_cluster.png"),
-        ("Regional Distribution", "region_by_cluster.png")
+        ("Household Distribution", "cluster_sizes.png"),
+        ("Household Size by Cluster", "household_size_by_cluster.png"),
+        ("Annual Food Waste by Cluster", "food_waste_by_cluster.png"),
+        ("Regional Distribution by Cluster", "region_by_cluster.png")
     ]
 
     for title, filename in charts:
@@ -553,18 +671,27 @@ elif page == "Cluster Analysis":
             st.image(str(image_path), use_container_width=True)
 
     st.info(
-        "The silhouette score indicates weak cluster separation. "
-        "Interpret these clusters as exploratory household profiles."
+        "The silhouette score of 0.1752 indicates weak cluster "
+        "separation. Treat these results as exploratory household "
+        "profiles rather than clearly distinct groups."
     )
+
 
 
 # --------------------------------------------------
 # FOOTER
 # --------------------------------------------------
 
+
+st.divider()
+
 st.markdown("""
-<div class="footer">
-    🌱 FreshTrack · Household Food Waste Intelligence<br>
-    Built with Python, Streamlit and Machine Learning
+<div style="text-align: center; padding: 20px 0;">
+    <h3>🌱 FreshTrack2</h3>
+    <p>Household Food Waste Analytics</p>
+    <p>Built with Python, Streamlit, and Machine Learning</p>
+    <p style="font-size: 13px; opacity: 0.7;">
+        Developed by Nada Taufik Shahbal and Lara
+    </p>
 </div>
 """, unsafe_allow_html=True)
