@@ -1,0 +1,55 @@
+Variable,Role,Regression,Classification,Clustering,Reason
+Nores,Identifier,No,No,No,"Household identifier, not a predictive feature"
+Wilayah,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+JART,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+Usia_suami,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+Pddkn_suami,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+Usia_istri,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+Pddkn_istri,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+pdpt_perkap,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+Penglu_pangan_perkap,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+Penglu_nonpangan_perkap,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+Penglu_total_perkap,Household Characteristic,Candidate X,Candidate X,Candidate X,Potential household explanatory variable
+AV_1_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_2_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_3_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_4_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_5_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_7_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_8_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_9_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_10_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_11_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_12_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_drink_hr_kg_perkap_thn_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+AV_perkap_thn_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_1_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_2_perkap_hari_bobot_ART,Constant Variable,No,No,No,No variation across observations
+NAV_3_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_4_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_5_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_7_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_8_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_9_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_10_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_11_perkap_hari_bobot_ART,Constant Variable,No,No,No,No variation across observations
+NAV_12_perkap_hari_bobot_ART,Constant Variable,No,No,No,No variation across observations
+NAV_13_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_perkap_thn_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_1_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_2_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_3_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_4_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_5_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_7_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_8_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_9_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_10_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_11_perkap_hari_bobot_ART,Constant Variable,No,No,No,No variation across observations
+Total_12_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_13_perkap_hari_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_sum_drink_hr_kg_perkap_thn_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+Total_FW_perkap_thn_bobot_ART,Regression Target / Classification Source,Target (y),Source for class labels,No,Official annual food waste target
+AV_Kg_perkap_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+NAV_Kg_perkap_thn_bobot_ART,Food Waste Measurement,Exclude initially,Exclude initially,Review,Potential direct target component or redundant aggregate
+FW_Kg_perkap_thn_bobot_ART,Duplicate Target,No,No,No,Exactly identical to official target
