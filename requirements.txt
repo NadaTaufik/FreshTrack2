@@ -123,3 +123,4 @@ webcolors==25.10.0
 websocket-client==1.9.2
 websockets==17.4
 widgetsnbextension==4.0.16
+plotly
