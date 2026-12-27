@@ -326,7 +326,7 @@ with st.sidebar:
     st.divider()
 
     st.caption("FreshTrack2 | Machine Learning Project")
-    st.caption("Developed by Nada Taufik Shahbal and Lara")
+    st.caption("Developed by Nada Taufik Shahbal and Laraib Arshad")
 
 
 
@@ -823,7 +823,7 @@ st.markdown("""
     <p>Household Food Waste Analytics</p>
     <p>Built with Python, Streamlit, and Machine Learning</p>
     <p style="font-size: 13px; opacity: 0.7;">
-        Developed by Nada Taufik Shahbal and Lara
+        Developed by Nada Taufik Shahbal and Laraib Arshad
     </p>
 </div>
 """, unsafe_allow_html=True)
