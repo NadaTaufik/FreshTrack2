@@ -461,31 +461,94 @@ if page == "Overview":
         st.subheader("📈 Annual Food Waste Distribution")
         st.caption("Distribution of food waste per person per year.")
 
-        st.bar_chart(
-            df[TARGET].value_counts(bins=10).sort_index(),
-            color="#58A6FF"
+        
+        import plotly.express as px
+
+        fig = px.histogram(
+            df,
+            x=TARGET,
+            nbins=10,
+            labels={
+                TARGET: "Annual Food Waste (kg/person/year)"
+            },
+            color_discrete_sequence=["#58A6FF"]
         )
 
-    with right:
-        st.subheader("🌱 Project Overview")
-        st.markdown("""
-        FreshTrack uses three machine learning approaches:
+        fig.update_layout(
+            xaxis_title="Annual Food Waste (kg/person/year)",
+            yaxis_title="Number of Households",
+            template="plotly_dark",
+            showlegend=False,
+            height=420,
+            margin=dict(l=20, r=20, t=35, b=20),
+            bargap=0.08
+        )
 
-        - 🔵 **Regression:** Estimates annual household food waste.
-        - 🟢 **Classification:** Categorizes households into low and high food-waste groups.
-        - 🟠 **Clustering:** Explores household characteristics and profiles.
+        st.plotly_chart(fig, use_container_width=True)
+
+
+    with right:
+        
+        st.subheader("🌱 Project Snapshot")
+
+        st.metric("Research Dataset", f"{len(df)} Households")
+
+        st.markdown("""
+        **Three Machine Learning Approaches**
+
+        🔵 **Regression**
+
+        Estimates annual food waste per person.
+
+        🟢 **Classification**
+
+        Groups households into relatively low or high food-waste categories.
+
+        🟠 **Clustering**
+
+        Explores household characteristics and identifies potential household profiles.
         """)
+
+        st.caption(
+            "Analysis is based on the available research dataset."
+        )
+
 
         st.info(
             "Food waste measurements are expressed in kg/person/year."
         )
 
+
     st.divider()
 
-    st.subheader("🗂️ Research Dataset")
-    st.dataframe(df.head(10), use_container_width=True)
+    st.subheader("📁 Research Dataset")
+
+    
+    display_columns = {
+        "Nores": "Household ID",
+        "Wilayah": "Region",
+        "JART": "Household Size",
+        "Usia_suami": "Husband's Age (years)",
+        "Pddkn_suami": "Husband's Education Level",
+        "Usia_istri": "Wife's Age (years)",
+        "Pddkn_istri": "Wife's Education Level",
+        "pdpt_perkap": "Per Capita Income",
+        "Penglu_pangan_perkap": "Per Capita Food Expenditure",
+        "Penglu_nonpangan_perkap": "Per Capita Non-Food Expenditure",
+        "Total_FW_perkap_thn_bobot_ART": "Annual Food Waste per Person"
+    }
+
+
+    display_df = df.head(10).rename(columns=display_columns)
+
+    st.dataframe(
+        display_df,
+        use_container_width=True,
+        hide_index=True
+    )
+
     st.caption(
-        "Preview of the first 10 household records in the dataset."
+        "Preview of the first 10 household records in the research dataset."
     )
 
 
@@ -591,11 +654,10 @@ elif page == "Household Classification":
 
 
 
+
 # --------------------------------------------------
 # PAGE 4: CLUSTER ANALYSIS
 # --------------------------------------------------
-
-
 elif page == "Cluster Analysis":
     st.markdown(
         "MACHINE LEARNING / CLUSTERING",
@@ -609,6 +671,12 @@ elif page == "Cluster Analysis":
     )
 
     clusters = pd.read_csv(CLUSTER_PATH)
+
+    cluster_data = df.merge(
+        clusters[["Nores", "Cluster"]],
+        on="Nores",
+        how="inner"
+    )
 
     col1, col2 = st.columns(2)
 
@@ -624,12 +692,78 @@ elif page == "Cluster Analysis":
 
     st.caption(
         "The silhouette score measures how well-separated "
-        "the clusters are. A higher score generally indicates "
+        "the clusters are. Higher scores generally indicate "
         "better-defined clusters."
+    )
+
+    
+    # UNDERSTANDING THE CLUSTERS
+    st.divider()
+    st.subheader("Understanding the Household Clusters")
+
+    profiles = cluster_data.groupby("Cluster").agg(
+        household_size=("JART", "mean"),
+        husband_age=("Usia_suami", "mean"),
+        wife_age=("Usia_istri", "mean"),
+        income=("pdpt_perkap", "mean"),
+        food_expenditure=("Penglu_pangan_perkap", "mean"),
+        nonfood_expenditure=("Penglu_nonpangan_perkap", "mean")
+    )
+
+    cluster_counts = cluster_data["Cluster"].value_counts()
+    total_households = len(cluster_data)
+
+    profile_cols = st.columns(len(profiles))
+
+    for col, (cluster_id, profile) in zip(
+        profile_cols, profiles.iterrows()
+    ):
+        with col:
+            st.markdown(f"### Cluster {cluster_id}")
+
+            if cluster_id == 0:
+                st.write(
+                    "Generally larger and younger households, "
+                    "with lower average income and expenditure."
+                )
+            else:
+                st.write(
+                    "Generally smaller and older households, "
+                    "with higher average income and expenditure."
+                )
+
+            count = int(cluster_counts.loc[cluster_id])
+            percentage = (count / total_households) * 100
+
+            st.metric(
+                "Households in Cluster",
+                f"{count} ({percentage:.1f}%)"
+            )
+
+            st.metric(
+                "Average Household Size",
+                f"{profile['household_size']:.2f} members"
+            )
+
+            average_age = (
+                profile["husband_age"] + profile["wife_age"]
+            ) / 2
+
+            st.metric(
+                "Average Adult Age",
+                f"{average_age:.1f} years"
+            )
+
+    st.info(
+        "Both clusters have nearly identical average annual "
+        "food waste. The clusters describe household "
+        "characteristics, not high- and low-waste groups."
     )
 
     st.divider()
 
+
+    # CLUSTER CHARTS
     left, right = st.columns(2)
 
     with left:
@@ -642,7 +776,7 @@ elif page == "Cluster Analysis":
     with right:
         st.subheader("Average Annual Food Waste by Cluster")
         st.bar_chart(
-            clusters.groupby("Cluster")[TARGET].mean(),
+            cluster_data.groupby("Cluster")[TARGET].mean(),
             color="#A3E635"
         )
 
@@ -675,8 +809,6 @@ elif page == "Cluster Analysis":
         "separation. Treat these results as exploratory household "
         "profiles rather than clearly distinct groups."
     )
-
-
 
 # --------------------------------------------------
 # FOOTER
